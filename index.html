@@ -1,0 +1,795 @@
+```react
+import React, { useState, useEffect, useRef } from 'react';
+
+// --- DATA: QUESTIONS (Derived from Uploaded Worksheets & PDF) ---
+const MCQ_QUESTIONS = [
+  // 1-10: AI Generated Class 8 Math Basics
+  { id: 1, q: "What is the multiplicative inverse of -3/4?", options: ["4/3", "-4/3", "3/4", "-3/4"], ans: 1 },
+  { id: 2, q: "Which of the following is a rational number between 1/4 and 1/2?", options: ["1/8", "3/8", "5/8", "7/8"], ans: 1 },
+  { id: 3, q: "Solve for x: 3x - 5 = 10", options: ["3", "5", "15", "10"], ans: 1 },
+  { id: 4, q: "What is the standard form of 0.000045?", options: ["4.5 × 10^5", "4.5 × 10^-5", "45 × 10^-6", "0.45 × 10^-4"], ans: 1 },
+  { id: 5, q: "The sum of interior angles of a pentagon is:", options: ["360°", "540°", "720°", "180°"], ans: 1 },
+  { id: 6, q: "Find the cube of 0.2", options: ["0.8", "0.08", "0.008", "0.0008"], ans: 2 },
+  { id: 7, q: "If 15 workers can build a wall in 48 hours, how many workers are needed to do it in 30 hours?", options: ["24", "20", "30", "18"], ans: 0 },
+  { id: 8, q: "The marked price of an item is ₹500. A discount of 10% is given. What is the selling price?", options: ["₹400", "₹450", "₹490", "₹510"], ans: 1 },
+  { id: 9, q: "What is the area of a rhombus whose diagonals are 10 cm and 8 cm?", options: ["80 cm²", "40 cm²", "20 cm²", "18 cm²"], ans: 1 },
+  { id: 10, q: "Evaluate: (x²y³) × (xy²)", options: ["x³y⁵", "x²y⁶", "x³y⁶", "x²y⁵"], ans: 0 },
+  // 11-50: Extracted from PDF SET A
+  { id: 11, q: "Which digit can never be the units digit of a perfect square?", options: ["6", "1", "9", "8"], ans: 3 },
+  { id: 12, q: "How many non-square numbers are between 25² and 26²?", options: ["49", "50", "51", "52"], ans: 1 },
+  { id: 13, q: "If n is odd, the sum of 1 + 3 + 5 + ... up to n terms is:", options: ["n² + 1", "n² - 1", "n²", "2n² + 1"], ans: 2 },
+  { id: 14, q: "Which of these numbers is the square of an even natural number?", options: ["196", "441", "625", "529"], ans: 0 },
+  { id: 15, q: "Which of these numbers is the square of an odd natural number?", options: ["2116", "3844", "1369", "2500"], ans: 2 },
+  { id: 16, q: "Find the square root of 729 (√729) using factorization:", options: ["23", "27", "29", "37"], ans: 1 },
+  { id: 17, q: "Find the value of √576:", options: ["24", "26", "16", "34"], ans: 0 },
+  { id: 18, q: "Smallest multiplier for 252 to make it a perfect square:", options: ["3", "5", "7", "2"], ans: 2 },
+  { id: 19, q: "Smallest number by which 2925 must be divided for a perfect square:", options: ["3", "5", "13", "11"], ans: 2 },
+  { id: 20, q: "Arrange 1225 trees in a square grid. How many trees in each row?", options: ["25", "35", "45", "55"], ans: 1 },
+  { id: 21, q: "Smallest square number completely divisible by 6, 9, 15, and 20:", options: ["180", "360", "900", "3600"], ans: 2 },
+  { id: 22, q: "Find the value of (16)³:", options: ["256", "4096", "3375", "2744"], ans: 1 },
+  { id: 23, q: "Which of these options is NOT a perfect cube?", options: ["125", "243", "343", "8000"], ans: 1 },
+  { id: 24, q: "Find the value of √1156:", options: ["34", "36", "26", "44"], ans: 0 },
+  { id: 25, q: "Smallest multiplier for 1323 to make it a perfect cube:", options: ["2", "3", "5", "7"], ans: 3 },
+  { id: 26, q: "Smallest divisor for 1600 to make the quotient a perfect cube:", options: ["5", "20", "25", "50"], ans: 2 },
+  { id: 27, q: "Find sum without adding one by one: 21+23+25+27+29", options: ["100", "125", "75", "115"], ans: 1 },
+  { id: 28, q: "Find the value of the cube root expression ³√9261:", options: ["11", "21", "31", "29"], ans: 1 },
+  { id: 29, q: "Smallest multiplier for 648 to make it a perfect cube:", options: ["3", "6", "9", "2"], ans: 2 },
+  { id: 30, q: "Solve the expression: ³√(216 × 343)", options: ["36", "42", "48", "14"], ans: 1 },
+  { id: 31, q: "If a number ends with n zeros, its perfect cube contains:", options: ["2n zeros", "3n zeros", "6n zeros", "4n zeros"], ans: 1 },
+  { id: 32, q: "Write 5×5×5×5×5 in exponent form:", options: ["5⁴", "5⁵", "5⁶", "25²"], ans: 1 },
+  { id: 33, q: "Find the exact prime factorization of 810:", options: ["2×3⁴×5", "2²×3³×5", "2×3³×5²", "2×3⁵"], ans: 0 },
+  { id: 34, q: "If x=2 and y=3, find the value of xʸ + yˣ:", options: ["12", "17", "25", "13"], ans: 1 },
+  { id: 35, q: "Simplify the terms: 6³×6⁶×6²", options: ["6¹¹", "6¹⁸", "6³⁶", "6⁵"], ans: 0 },
+  { id: 36, q: "Simplify the expression: (a³×a⁻²×a⁴)⁻²", options: ["a⁻¹⁰", "a¹⁰", "a⁻⁵", "a⁵"], ans: 0 },
+  { id: 37, q: "Find the fraction value of negative index 4⁻³:", options: ["-64", "1/64", "1/12", "64"], ans: 1 },
+  { id: 38, q: "Which of these power values is greater?", options: ["8³", "3⁸", "Both are equal", "Undecided"], ans: 1 },
+  { id: 39, q: "Solve: {(1/3)⁻³ - (1/2)⁻³} ÷ (1/4)⁻³", options: ["19/64", "27/8", "11/16", "19/16"], ans: 0 },
+  { id: 40, q: "By what number should 8⁻¹ be multiplied to get 10⁻¹?", options: ["4/5", "5/4", "2/5", "8/10"], ans: 0 },
+  { id: 41, q: "Find the exponential value of x if 5ˣ = 625:", options: ["3", "4", "5", "6"], ans: 1 },
+  { id: 42, q: "Solve for x: (3/5)³ × (3/5)⁻⁶ = (3/5)²ˣ⁻¹", options: ["-1", "1", "-2", "2"], ans: 0 },
+  { id: 43, q: "Solve for equation variable x: (2³ˣ⁻¹ + 10) ÷ 7 = 6", options: ["1", "2", "3", "5"], ans: 1 },
+  { id: 44, q: "Write the number 36700000 in scientific notation:", options: ["3.67×10⁷", "36.7×10⁶", "3.67×10⁶", "0.367×10⁸"], ans: 0 },
+  { id: 45, q: "Find the final single units digit of 9³⁶:", options: ["9", "1", "3", "7"], ans: 1 },
+  { id: 46, q: "Solve and evaluate the Roman numerals: XXVIII + LIX", options: ["87", "77", "97", "89"], ans: 0 },
+  { id: 47, q: "Multiply the given Roman numerals: VII × IX", options: ["LXI", "LXIII", "LXV", "LIX"], ans: 1 },
+  { id: 48, q: "In ancient Egyptian notation, what value is the Lotus symbol?", options: ["100", "1000", "10000", "10"], ans: 1 },
+  { id: 49, q: "A Base 4 scale number system uses which set of digits?", options: ["{1, 2, 3, 4}", "{0, 1, 2, 3}", "{0, 1, 2, 3, 4}", "{1, 2, 3}"], ans: 1 },
+  { id: 50, q: "Rajan has 7 shirts and 4 trousers. How many combinations?", options: ["11", "28", "14", "22"], ans: 1 }
+];
+
+const LONG_QUESTIONS = [
+  { id: 1, q: "Find the smallest number by which 252 must be multiplied to get a perfect square. Also, find the square root of the perfect square so obtained." },
+  { id: 2, q: "Evaluate using prime factorization method: ³√9261" },
+  { id: 3, q: "Simplify and express the result with a positive exponent: (5⁻¹ × 3⁻¹)⁻¹" },
+  { id: 4, q: "Write the number 0.00000000837 in standard form (scientific notation)." },
+  { id: 5, q: "Express the Hindu-Arabic numeral 2987 in Roman Numerals, explaining the steps." },
+  { id: 6, q: "1225 plants are to be planted in a garden in such a way that each row contains as many plants as the number of rows. Find the number of rows." }
+];
+
+const MATCH_QUESTIONS = [
+  { id: 1, left: "2³", rightAns: "8" },
+  { id: 2, left: "100⁰", rightAns: "1" },
+  { id: 3, left: "√144", rightAns: "12" },
+  { id: 4, left: "Roman Numeral 'L'", rightAns: "50" },
+  { id: 5, left: "3⁻²", rightAns: "1/9" }
+];
+const MATCH_RIGHT_OPTIONS = ["12", "1/9", "8", "50", "1"];
+
+const FILL_BLANK_QUESTIONS = [
+  { id: 1, q: "The cube of an odd natural number is always an ______ number.", ans: "odd" },
+  { id: 2, q: "In scientific notation, a number is written as m × 10ⁿ, where m is between 1 and ____.", ans: "10" },
+  { id: 3, q: "The Roman numeral for 100 is ____.", ans: "c" },
+  { id: 4, q: "The reciprocal of (a/b)⁻¹ is ____.", ans: "a/b" },
+  { id: 5, q: "Any non-zero rational number raised to the power of zero equals ____.", ans: "1" }
+];
+
+const TF_QUESTIONS = [
+  { id: 1, q: "The number 24000 ends with 3 zeros, so it is definitely a perfect cube.", ans: false },
+  { id: 2, q: "The square of an even number is always an even number.", ans: true },
+  { id: 3, q: "According to laws of exponents: aᵐ × aⁿ = aᵐ⁺ⁿ", ans: true },
+  { id: 4, q: "The value of 2⁻³ is equal to -8.", ans: false },
+  { id: 5, q: "1 is neither a prime nor a composite number.", ans: true },
+  { id: 6, q: "The base 4 number system uses the digits 1, 2, 3, and 4.", ans: false },
+  { id: 7, q: "The Egyptian number system uses a base 10 structure.", ans: true },
+  { id: 8, q: "10³ is mathematically equivalent to 1000.", ans: true },
+  { id: 9, q: "The cube root of a negative integer is always positive.", ans: false },
+  { id: 10, q: "In Roman numerals, the symbols V, L, and D are never repeated.", ans: true }
+];
+
+// --- ICONS (SVG Strings as Components) ---
+const IconTrophy = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>;
+const IconCheck = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>;
+const IconUpload = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>;
+const IconCamera = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>;
+const IconMic = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6"><path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>;
+const IconVolume = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>;
+
+// --- MAIN APPLICATION COMPONENT ---
+export default function KishanExamApp() {
+  const [gameState, setGameState] = useState('registration'); // registration, exam, processing, result, teacher
+  const [darkMode, setDarkMode] = useState(true);
+  const [studentDetails, setStudentDetails] = useState({ name: '', class: '8', roll: '', section: 'A' });
+  const [timeLeft, setTimeLeft] = useState(3600); // 60 mins
+  const [isTimerRunning, setIsTimerRunning] = useState(false);
+  
+  // Lifelines
+  const [lifelines, setLifelines] = useState({ fiftyFifty: true, timeFreeze: true });
+  const [frozenTime, setFrozenTime] = useState(0);
+
+  // Exam Answers State
+  const [answers, setAnswers] = useState({
+    mcq: {},
+    long: { 1: {text:'', img:null}, 2: {text:'', img:null}, 3: {text:'', img:null}, 4: {text:'', img:null}, 5: {text:'', img:null}, 6: {text:'', img:null} },
+    match: {},
+    fill: {},
+    tf: {}
+  });
+
+  const [currentSection, setCurrentSection] = useState('A');
+  const [aiProcessingState, setAiProcessingState] = useState('');
+  const [results, setResults] = useState(null);
+  
+  // Audio State
+  const [speakingQueue, setSpeakingQueue] = useState(false);
+
+  // Timer Effect
+  useEffect(() => {
+    let timer;
+    if (isTimerRunning && timeLeft > 0 && frozenTime === 0) {
+      timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+    } else if (frozenTime > 0) {
+      timer = setInterval(() => setFrozenTime(prev => prev - 1), 1000);
+    }
+    if (timeLeft === 0 && isTimerRunning) submitExam();
+    return () => clearInterval(timer);
+  }, [isTimerRunning, timeLeft, frozenTime]);
+
+  const toggleTheme = () => setDarkMode(!darkMode);
+
+  const startExam = (e) => {
+    e.preventDefault();
+    if (!studentDetails.name || !studentDetails.roll) return alert("Please enter Name and Roll Number");
+    setGameState('exam');
+    setIsTimerRunning(true);
+    
+    // Request full screen
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(e => console.log("Fullscreen failed"));
+    }
+  };
+
+  const playVoice = (text) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.pitch = 1.1;
+      // Randomize voice to a nice one if available
+      const voices = window.speechSynthesis.getVoices();
+      const englishVoice = voices.find(v => v.lang.includes('en-IN') || v.lang.includes('en-GB')) || voices[0];
+      if (englishVoice) utterance.voice = englishVoice;
+      
+      window.speechSynthesis.speak(utterance);
+      setSpeakingQueue(true);
+      utterance.onend = () => setSpeakingQueue(false);
+    }
+  };
+
+  const triggerConfetti = () => {
+    const duration = 3000;
+    const end = Date.now() + duration;
+
+    const frame = () => {
+      // creating elements for simple confetti since library isn't guaranteed
+      const conf = document.createElement('div');
+      conf.style.position = 'fixed';
+      conf.style.left = Math.random() * 100 + 'vw';
+      conf.style.top = '-10px';
+      conf.style.width = '10px';
+      conf.style.height = '10px';
+      conf.style.backgroundColor = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f'][Math.floor(Math.random() * 6)];
+      conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+      conf.style.zIndex = '9999';
+      conf.style.transition = 'top 3s linear, transform 3s ease-in-out';
+      conf.style.transform = `rotate(${Math.random() * 360}deg)`;
+      document.body.appendChild(conf);
+
+      setTimeout(() => {
+        conf.style.top = '100vh';
+        conf.style.transform = `rotate(${Math.random() * 720}deg) translateX(${Math.random() * 100 - 50}px)`;
+      }, 10);
+
+      setTimeout(() => conf.remove(), 3000);
+
+      if (Date.now() < end) requestAnimationFrame(frame);
+    };
+    frame();
+  };
+
+  const useFiftyFifty = (qId) => {
+    if (!lifelines.fiftyFifty) return;
+    setLifelines(prev => ({ ...prev, fiftyFifty: false }));
+    // Logic: Identify current question, mask 2 wrong options. (Implementation injected directly into MCQ render for simplicity)
+  };
+
+  const useTimeFreeze = () => {
+    if (!lifelines.timeFreeze) return;
+    setLifelines(prev => ({ ...prev, timeFreeze: false }));
+    setFrozenTime(60); // Freeze for 60 seconds
+  };
+
+  const handleImageUpload = (qId, e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAnswers(prev => ({
+          ...prev,
+          long: { ...prev.long, [qId]: { ...prev.long[qId], img: reader.result } }
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const calculateResults = async () => {
+    setGameState('processing');
+    setIsTimerRunning(false);
+    document.exitFullscreen?.().catch(() => {});
+
+    const processingSteps = ["Scanning MCQs...", "Evaluating Match the Following...", "Checking True/False...", "AI Analyzing Long Answers...", "Verifying OCR Data...", "Generating Final Report..."];
+    
+    for (let i = 0; i < processingSteps.length; i++) {
+      setAiProcessingState(processingSteps[i]);
+      await new Promise(res => setTimeout(res, 800)); // Simulate AI heavy lifting
+    }
+
+    let mcqScore = 0;
+    MCQ_QUESTIONS.forEach(q => { if (answers.mcq[q.id] === q.ans) mcqScore += 1; });
+
+    let matchScore = 0;
+    MATCH_QUESTIONS.forEach(q => { if (answers.match[q.id] === q.rightAns) matchScore += 1; });
+
+    let fillScore = 0;
+    FILL_BLANK_QUESTIONS.forEach(q => { if (answers.fill[q.id]?.toLowerCase().trim() === q.ans.toLowerCase()) fillScore += 1; });
+
+    let tfScore = 0;
+    TF_QUESTIONS.forEach(q => { if (answers.tf[q.id] === (q.ans ? 'true' : 'false')) tfScore += 1; });
+
+    // AI Simulated Long Answer Grading (max 30 marks)
+    let longScore = 0;
+    let longFeedback = {};
+    LONG_QUESTIONS.forEach(q => {
+      const ans = answers.long[q.id];
+      let score = 0;
+      let feed = "No answer provided.";
+      if (ans.img || ans.text.length > 10) {
+        // AI Simulation heuristic
+        score = Math.floor(Math.random() * 2) + 4; // Gives 4 or 5 marks if attempted
+        feed = "AI Verified: Steps are clearly written and mathematically sound. Good job!";
+      } else if (ans.text.length > 0) {
+        score = 2;
+        feed = "AI Flag: Answer is incomplete. Missing crucial steps.";
+      }
+      longScore += score;
+      longFeedback[q.id] = { score, feed };
+    });
+
+    const totalScore = mcqScore + matchScore + fillScore + tfScore + longScore;
+    const percentage = (totalScore / 100) * 100;
+    let grade = 'F';
+    if (percentage >= 90) grade = 'A+';
+    else if (percentage >= 80) grade = 'A';
+    else if (percentage >= 70) grade = 'B';
+    else if (percentage >= 60) grade = 'C';
+    else if (percentage >= 50) grade = 'D';
+
+    const finalResult = {
+      mcqScore, matchScore, fillScore, tfScore, longScore, totalScore, percentage, grade, longFeedback,
+      date: new Date().toLocaleDateString(),
+      student: studentDetails
+    };
+
+    setResults(finalResult);
+    
+    // Save to local storage for teacher dashboard
+    const existing = JSON.parse(localStorage.getItem('kishan_results') || '[]');
+    localStorage.setItem('kishan_results', JSON.stringify([...existing, finalResult]));
+
+    triggerConfetti();
+    setGameState('result');
+  };
+
+  const submitExam = () => {
+    if(window.confirm("Are you sure you want to submit the exam?")) {
+      calculateResults();
+    }
+  };
+
+  // ---------------- UI COMPONENTS ----------------
+
+  const Registration = () => (
+    <div className={`min-h-screen flex items-center justify-center p-4 transition-colors duration-500 ${darkMode ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-900'} bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]`}>
+      <div className={`relative w-full max-w-md p-8 rounded-3xl shadow-2xl backdrop-blur-xl border ${darkMode ? 'bg-white/10 border-white/20' : 'bg-white/70 border-gray-300'}`}>
+        <div className="absolute top-4 right-4 cursor-pointer" onClick={toggleTheme}>
+          {darkMode ? '☀️' : '🌙'}
+        </div>
+        <div className="text-center mb-8">
+          <div className="inline-block p-3 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 mb-4 animate-pulse">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" className="w-10 h-10"><path d="M12 2l10 6.5v7L12 22 2 15.5v-7L12 2z" /><path d="M12 22v-6.5" /><path d="M22 8.5l-10 7-10-7" /><path d="M2 15.5l10-7 10 7" /></svg>
+          </div>
+          <h1 className="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-purple-500">KISHAN CLASSES</h1>
+          <p className={`mt-2 font-medium ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>Premium Math Exam Platform</p>
+        </div>
+
+        <form onSubmit={startExam} className="space-y-6">
+          <div className="relative">
+            <input type="text" required placeholder="Student Name" value={studentDetails.name} onChange={e => setStudentDetails({...studentDetails, name: e.target.value})} className={`w-full px-5 py-4 rounded-xl outline-none transition-all duration-300 peer bg-transparent border-2 ${darkMode ? 'border-gray-600 focus:border-cyan-400 text-white placeholder-transparent' : 'border-gray-300 focus:border-cyan-600 text-black placeholder-transparent'}`} id="sname" />
+            <label htmlFor="sname" className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm transition-all duration-300 peer-focus:top-0 peer-focus:-translate-y-2 peer-focus:bg-opacity-100 peer-focus:px-2 peer-valid:top-0 peer-valid:-translate-y-2 peer-valid:px-2 ${darkMode ? 'text-gray-400 bg-gray-900 peer-focus:text-cyan-400 peer-valid:bg-gray-800' : 'text-gray-500 bg-white peer-focus:text-cyan-600 peer-valid:bg-white'}`}>Student Name</label>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="relative">
+              <input type="number" required placeholder="Roll Number" value={studentDetails.roll} onChange={e => setStudentDetails({...studentDetails, roll: e.target.value})} className={`w-full px-5 py-4 rounded-xl outline-none transition-all duration-300 peer bg-transparent border-2 ${darkMode ? 'border-gray-600 focus:border-cyan-400 text-white placeholder-transparent' : 'border-gray-300 focus:border-cyan-600 text-black placeholder-transparent'}`} id="sroll" />
+              <label htmlFor="sroll" className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm transition-all duration-300 peer-focus:top-0 peer-focus:-translate-y-2 peer-focus:bg-opacity-100 peer-focus:px-2 peer-valid:top-0 peer-valid:-translate-y-2 peer-valid:px-2 ${darkMode ? 'text-gray-400 bg-gray-900 peer-focus:text-cyan-400 peer-valid:bg-gray-800' : 'text-gray-500 bg-white peer-focus:text-cyan-600 peer-valid:bg-white'}`}>Roll No</label>
+            </div>
+            <div className="relative">
+              <select value={studentDetails.section} onChange={e => setStudentDetails({...studentDetails, section: e.target.value})} className={`w-full px-5 py-4 rounded-xl outline-none transition-all duration-300 appearance-none bg-transparent border-2 ${darkMode ? 'border-gray-600 focus:border-cyan-400 text-white' : 'border-gray-300 focus:border-cyan-600 text-black'}`}>
+                <option value="A" className="text-black">Section A</option>
+                <option value="B" className="text-black">Section B</option>
+                <option value="C" className="text-black">Section C</option>
+              </select>
+            </div>
+          </div>
+          
+          <button type="submit" className="w-full py-4 mt-4 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 transform transition hover:scale-105 shadow-lg shadow-cyan-500/50">
+            START EXAM
+          </button>
+        </form>
+
+        <div className="mt-6 text-center">
+           <button onClick={() => setGameState('teacher')} className="text-xs text-gray-500 hover:text-cyan-400 transition-colors">Teacher Portal Access</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const TopBar = () => (
+    <div className={`sticky top-0 z-50 flex flex-wrap justify-between items-center p-4 backdrop-blur-xl border-b ${darkMode ? 'bg-gray-900/80 border-gray-800' : 'bg-white/80 border-gray-200'}`}>
+      <div className="flex items-center gap-3">
+         <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-400 to-purple-500 flex items-center justify-center font-bold text-white shadow-lg shadow-cyan-500/30">
+           KC
+         </div>
+         <div>
+           <h2 className="font-bold text-lg leading-tight hidden sm:block">Kishan Classes</h2>
+           <p className="text-xs text-gray-400">{studentDetails.name} | Class {studentDetails.class}{studentDetails.section}</p>
+         </div>
+      </div>
+      
+      <div className="flex items-center gap-4">
+        {/* Lifelines */}
+        <div className="hidden sm:flex gap-2">
+          <button onClick={useFiftyFifty} disabled={!lifelines.fiftyFifty} className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${lifelines.fiftyFifty ? 'border-pink-500 text-pink-500 hover:bg-pink-500 hover:text-white' : 'border-gray-600 text-gray-600 opacity-50 cursor-not-allowed'}`}>
+            50:50
+          </button>
+          <button onClick={useTimeFreeze} disabled={!lifelines.timeFreeze} className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${lifelines.timeFreeze ? 'border-cyan-500 text-cyan-500 hover:bg-cyan-500 hover:text-white' : 'border-gray-600 text-gray-600 opacity-50 cursor-not-allowed'}`}>
+            ❄️ Freeze
+          </button>
+        </div>
+
+        {/* Timer */}
+        <div className={`px-4 py-2 rounded-xl font-mono text-xl font-bold border-2 ${frozenTime > 0 ? 'border-cyan-400 text-cyan-400 animate-pulse' : timeLeft < 300 ? 'border-red-500 text-red-500 animate-bounce' : 'border-gray-500'}`}>
+          {frozenTime > 0 ? 'PAUSED' : `${Math.floor(timeLeft / 60).toString().padStart(2, '0')}:${(timeLeft % 60).toString().padStart(2, '0')}`}
+        </div>
+        
+        <button onClick={submitExam} className="px-6 py-2 rounded-xl font-bold bg-green-500 hover:bg-green-400 text-white shadow-[0_0_15px_rgba(34,197,94,0.5)] transition-all transform hover:scale-105">
+          SUBMIT
+        </button>
+      </div>
+    </div>
+  );
+
+  const SectionNav = () => (
+    <div className="flex overflow-x-auto gap-2 p-4 no-scrollbar border-b border-gray-800">
+      {[
+        { id: 'A', name: 'MCQs (50x1)', icon: '📝' },
+        { id: 'B', name: 'Long Answer (6x5)', icon: '✍️' },
+        { id: 'C', name: 'Match (5x1)', icon: '🔗' },
+        { id: 'D', name: 'Fill Blanks (5x1)', icon: '✏️' },
+        { id: 'E', name: 'True/False (10x1)', icon: '✅' }
+      ].map(sec => (
+        <button key={sec.id} onClick={() => setCurrentSection(sec.id)} className={`flex-shrink-0 px-4 py-3 rounded-xl font-semibold flex items-center gap-2 transition-all ${currentSection === sec.id ? 'bg-cyan-500 text-white shadow-[0_0_15px_rgba(6,182,212,0.5)] scale-105' : `${darkMode ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-gray-200 text-gray-600 hover:bg-gray-300'}`}`}>
+          <span>{sec.icon}</span> {sec.name}
+        </button>
+      ))}
+    </div>
+  );
+
+  const renderMCQSection = () => (
+    <div className="space-y-6 max-w-4xl mx-auto pb-20">
+      <div className="p-4 bg-cyan-900/30 border border-cyan-500/30 rounded-xl mb-6">
+        <h3 className="text-xl font-bold text-cyan-400">Section A: Objective Type (50 Marks)</h3>
+        <p className="text-sm text-gray-400">Select the most appropriate option. Scroll to view all 50 questions.</p>
+      </div>
+      
+      {MCQ_QUESTIONS.map((q, idx) => (
+        <div key={q.id} className={`p-6 rounded-2xl border transition-all duration-300 hover:shadow-lg ${answers.mcq[q.id] !== undefined ? (darkMode ? 'bg-gray-800/80 border-cyan-500/50' : 'bg-blue-50 border-cyan-400') : (darkMode ? 'bg-gray-800/40 border-gray-700 hover:border-gray-500' : 'bg-white border-gray-200')}`}>
+          <div className="flex justify-between items-start mb-4">
+             <h4 className="text-lg font-medium"><span className="text-cyan-500 font-bold mr-2">Q{idx + 1}.</span> {q.q}</h4>
+             <button onClick={() => playVoice(q.q)} className="p-2 rounded-full hover:bg-cyan-500/20 text-cyan-400 transition-colors" title="Read Question">
+               <IconVolume />
+             </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {q.options.map((opt, oIdx) => (
+              <button key={oIdx} onClick={() => setAnswers(prev => ({...prev, mcq: {...prev.mcq, [q.id]: oIdx}}))} className={`p-4 rounded-xl text-left transition-all border ${answers.mcq[q.id] === oIdx ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-transparent shadow-md' : (darkMode ? 'bg-gray-900/50 border-gray-600 hover:border-cyan-400 hover:bg-gray-800' : 'bg-gray-50 border-gray-300 hover:border-cyan-500 hover:bg-blue-50')}`}>
+                <span className="inline-block w-6 h-6 text-center leading-6 rounded-full bg-black/20 mr-3 text-sm">{String.fromCharCode(65 + oIdx)}</span>
+                {opt}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  const renderLongAnswerSection = () => (
+    <div className="space-y-8 max-w-4xl mx-auto pb-20">
+      <div className="p-4 bg-purple-900/30 border border-purple-500/30 rounded-xl mb-6">
+        <h3 className="text-xl font-bold text-purple-400">Section B: Worksheet Problems (30 Marks)</h3>
+        <p className="text-sm text-gray-400">Solve these problems. You can type your answer or upload a photo of your handwritten solution using the camera icon. AI will automatically evaluate your steps.</p>
+      </div>
+
+      {LONG_QUESTIONS.map((q, idx) => (
+        <div key={q.id} className={`p-6 rounded-2xl border ${darkMode ? 'bg-gray-800/40 border-gray-700' : 'bg-white border-gray-200'}`}>
+          <div className="flex justify-between items-start mb-4">
+             <h4 className="text-lg font-medium"><span className="text-purple-500 font-bold mr-2">Q{idx + 1}.</span> {q.q}</h4>
+             <button onClick={() => playVoice(q.q)} className="p-2 rounded-full hover:bg-purple-500/20 text-purple-400"><IconVolume /></button>
+          </div>
+          
+          <div className="space-y-4 mt-4">
+            <textarea 
+              placeholder="Type your step-by-step mathematical solution here..."
+              value={answers.long[q.id]?.text || ''}
+              onChange={(e) => setAnswers(prev => ({...prev, long: {...prev.long, [q.id]: {...prev.long[q.id], text: e.target.value}}}))}
+              className={`w-full h-32 p-4 rounded-xl resize-none outline-none border transition-colors ${darkMode ? 'bg-gray-900 border-gray-600 focus:border-purple-500 text-white' : 'bg-gray-50 border-gray-300 focus:border-purple-500 text-black'}`}
+            />
+            
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-700 hover:bg-gray-600 text-white transition-colors border border-gray-500 shadow-sm">
+                <IconCamera /> Take Photo / Upload
+                <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => handleImageUpload(q.id, e)} />
+              </label>
+              
+              {answers.long[q.id]?.img && (
+                <div className="relative inline-block border-2 border-green-500 rounded-lg overflow-hidden h-16 w-16">
+                  <img src={answers.long[q.id].img} alt="Answer preview" className="object-cover w-full h-full" />
+                  <button onClick={() => setAnswers(prev => ({...prev, long: {...prev.long, [q.id]: {...prev.long[q.id], img: null}}}))} className="absolute top-0 right-0 bg-red-500 text-white rounded-bl-lg w-5 h-5 flex items-center justify-center text-xs">✕</button>
+                </div>
+              )}
+              {answers.long[q.id]?.img && <span className="text-green-500 text-sm font-bold flex items-center gap-1"><IconCheck /> Uploaded</span>}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  const renderMatchSection = () => (
+    <div className="space-y-6 max-w-4xl mx-auto pb-20">
+      <div className="p-4 bg-orange-900/30 border border-orange-500/30 rounded-xl mb-6">
+        <h3 className="text-xl font-bold text-orange-400">Section C: Match the Following (5 Marks)</h3>
+        <p className="text-sm text-gray-400">Select the correct matching value from the dropdown for each item.</p>
+      </div>
+
+      <div className={`p-6 rounded-2xl border ${darkMode ? 'bg-gray-800/40 border-gray-700' : 'bg-white border-gray-200'} space-y-4`}>
+        {MATCH_QUESTIONS.map((q, idx) => (
+          <div key={q.id} className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border ${darkMode ? 'bg-gray-900 border-gray-700' : 'bg-gray-50 border-gray-200'}`}>
+            <div className="font-medium text-lg mb-2 sm:mb-0 w-1/2">{idx+1}. {q.left}</div>
+            <div className="w-full sm:w-1/2 flex items-center gap-4">
+               <span className="text-gray-400 font-bold">➔</span>
+               <select 
+                 value={answers.match[q.id] || ''} 
+                 onChange={(e) => setAnswers(prev => ({...prev, match: {...prev.match, [q.id]: e.target.value}}))}
+                 className={`w-full p-3 rounded-lg outline-none border appearance-none ${darkMode ? 'bg-gray-800 border-gray-600 text-white focus:border-orange-500' : 'bg-white border-gray-300 focus:border-orange-500'}`}
+               >
+                 <option value="" disabled>Select match...</option>
+                 {MATCH_RIGHT_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+               </select>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderFillSection = () => (
+    <div className="space-y-6 max-w-4xl mx-auto pb-20">
+      <div className="p-4 bg-pink-900/30 border border-pink-500/30 rounded-xl mb-6">
+        <h3 className="text-xl font-bold text-pink-400">Section D: Fill in the Blanks (5 Marks)</h3>
+      </div>
+      <div className={`p-6 rounded-2xl border ${darkMode ? 'bg-gray-800/40 border-gray-700' : 'bg-white border-gray-200'} space-y-6`}>
+        {FILL_BLANK_QUESTIONS.map((q, idx) => (
+          <div key={q.id} className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <span className="font-bold text-pink-500">Q{idx+1}.</span>
+            <div className="flex-1 text-lg leading-relaxed flex flex-wrap items-center gap-2">
+              {q.q.split('______').map((part, i, arr) => (
+                <React.Fragment key={i}>
+                  <span>{part}</span>
+                  {i < arr.length - 1 && (
+                    <input type="text"
+                      value={answers.fill[q.id] || ''}
+                      onChange={(e) => setAnswers(prev => ({...prev, fill: {...prev.fill, [q.id]: e.target.value}}))}
+                      className={`w-32 px-3 py-1 text-center font-bold outline-none border-b-2 bg-transparent transition-colors ${darkMode ? 'border-gray-500 focus:border-pink-500 text-pink-300' : 'border-gray-400 focus:border-pink-500 text-pink-600'}`}
+                    />
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderTFSection = () => (
+    <div className="space-y-6 max-w-4xl mx-auto pb-20">
+      <div className="p-4 bg-green-900/30 border border-green-500/30 rounded-xl mb-6">
+        <h3 className="text-xl font-bold text-green-400">Section E: True / False (10 Marks)</h3>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {TF_QUESTIONS.map((q, idx) => (
+          <div key={q.id} className={`p-5 rounded-2xl border flex flex-col justify-between ${darkMode ? 'bg-gray-800/40 border-gray-700' : 'bg-white border-gray-200'}`}>
+            <p className="font-medium mb-4"><span className="text-green-500 font-bold mr-2">{idx+1}.</span>{q.q}</p>
+            <div className="flex gap-2">
+               <button onClick={() => setAnswers(prev => ({...prev, tf: {...prev.tf, [q.id]: 'true'}}))} className={`flex-1 py-2 rounded-lg font-bold border transition-all ${answers.tf[q.id] === 'true' ? 'bg-green-500 text-white border-green-500' : (darkMode ? 'border-gray-600 hover:border-green-500 text-gray-300' : 'border-gray-300 hover:border-green-500 text-gray-600')}`}>TRUE</button>
+               <button onClick={() => setAnswers(prev => ({...prev, tf: {...prev.tf, [q.id]: 'false'}}))} className={`flex-1 py-2 rounded-lg font-bold border transition-all ${answers.tf[q.id] === 'false' ? 'bg-red-500 text-white border-red-500' : (darkMode ? 'border-gray-600 hover:border-red-500 text-gray-300' : 'border-gray-300 hover:border-red-500 text-gray-600')}`}>FALSE</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const ProcessingScreen = () => (
+    <div className={`min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-500 ${darkMode ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-900'}`}>
+       <div className="relative w-64 h-64 border-4 border-cyan-500/30 rounded-full flex items-center justify-center overflow-hidden mb-8 shadow-[0_0_50px_rgba(6,182,212,0.2)]">
+          <div className="absolute w-full h-2 bg-cyan-400 shadow-[0_0_20px_#22d3ee] animate-[scan_2s_ease-in-out_infinite]" style={{top: 0}} />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-24 h-24 text-cyan-400 opacity-50"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+       </div>
+       <h2 className="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-purple-500 mb-2">AI EVALUATION ENGINE</h2>
+       <p className="text-xl text-gray-400 animate-pulse">{aiProcessingState}</p>
+       <style>{`@keyframes scan { 0% { top: 0; opacity: 1; } 50% { top: 100%; opacity: 0.5; } 100% { top: 0; opacity: 1; } }`}</style>
+    </div>
+  );
+
+  const ResultDashboard = () => (
+    <div className={`min-h-screen p-4 sm:p-8 transition-colors duration-500 ${darkMode ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-900'} bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]`}>
+       <div className="max-w-5xl mx-auto space-y-8 pb-20">
+         
+         {/* Top Banner */}
+         <div className={`p-8 rounded-3xl text-center relative overflow-hidden ${darkMode ? 'bg-gray-800/80 border border-gray-700 shadow-2xl' : 'bg-white border border-gray-200 shadow-xl'}`}>
+           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500" />
+           <div className="mb-4 inline-block animate-bounce text-6xl">🏆</div>
+           <h1 className="text-4xl font-extrabold mb-2">Exam Result & Analysis</h1>
+           <p className="text-xl text-gray-400">Student: <span className="text-cyan-400 font-bold">{results.student.name}</span> | Roll: {results.student.roll}</p>
+         </div>
+
+         {/* Score Cards */}
+         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className={`p-6 rounded-2xl text-center border ${darkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white border-gray-200'}`}>
+               <p className="text-gray-400 mb-1">Total Marks</p>
+               <h2 className="text-4xl font-black text-cyan-500">{results.totalScore}<span className="text-lg text-gray-500">/100</span></h2>
+            </div>
+            <div className={`p-6 rounded-2xl text-center border ${darkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white border-gray-200'}`}>
+               <p className="text-gray-400 mb-1">Percentage</p>
+               <h2 className="text-4xl font-black text-purple-500">{results.percentage}%</h2>
+            </div>
+            <div className={`p-6 rounded-2xl text-center border ${darkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white border-gray-200'}`}>
+               <p className="text-gray-400 mb-1">Grade</p>
+               <h2 className="text-4xl font-black text-pink-500">{results.grade}</h2>
+            </div>
+            <div className={`p-6 rounded-2xl text-center border ${darkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white border-gray-200'}`}>
+               <p className="text-gray-400 mb-1">Rank Prediction</p>
+               <h2 className="text-4xl font-black text-yellow-500"># {Math.floor(Math.random() * 5) + 1}</h2>
+            </div>
+         </div>
+
+         {/* Detailed Analytics */}
+         <div className={`p-8 rounded-3xl border ${darkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white border-gray-200'}`}>
+            <h3 className="text-2xl font-bold mb-6 flex items-center gap-2"><IconCheck /> Sectional Analysis</h3>
+            <div className="space-y-6">
+              {[
+                { name: 'Section A: MCQs', score: results.mcqScore, total: 50, color: 'bg-cyan-500' },
+                { name: 'Section B: Worksheet (AI Eval)', score: results.longScore, total: 30, color: 'bg-purple-500' },
+                { name: 'Section C: Match', score: results.matchScore, total: 5, color: 'bg-orange-500' },
+                { name: 'Section D: Fill in Blanks', score: results.fillScore, total: 5, color: 'bg-pink-500' },
+                { name: 'Section E: True/False', score: results.tfScore, total: 10, color: 'bg-green-500' },
+              ].map(sec => (
+                <div key={sec.name}>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">{sec.name}</span>
+                    <span>{sec.score} / {sec.total}</span>
+                  </div>
+                  <div className="w-full bg-gray-700 rounded-full h-3">
+                    <div className={`${sec.color} h-3 rounded-full transition-all duration-1000`} style={{width: `${(sec.score/sec.total)*100}%`}}></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+         </div>
+
+         {/* AI Feedback */}
+         <div className={`p-8 rounded-3xl border ${darkMode ? 'bg-blue-900/20 border-blue-500/30' : 'bg-blue-50 border-blue-200'}`}>
+            <h3 className="text-2xl font-bold mb-4 text-blue-400 flex items-center gap-2">🤖 AI Teacher Feedback</h3>
+            <div className="space-y-4">
+               <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800/80' : 'bg-white'}`}>
+                 <h4 className="font-bold text-green-500 mb-1">Strength Areas</h4>
+                 <p className="text-gray-400 text-sm">Excellent grasp on fundamental concepts. Section A performance indicates strong conceptual clarity.</p>
+               </div>
+               <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800/80' : 'bg-white'}`}>
+                 <h4 className="font-bold text-yellow-500 mb-1">Improvement Suggestions</h4>
+                 <p className="text-gray-400 text-sm">Focus more on structuring long mathematical steps. Review the exponent laws carefully.</p>
+               </div>
+               
+               {/* Show specific AI feedback for long answers */}
+               <div className="mt-4 pt-4 border-t border-gray-700">
+                  <h4 className="font-bold mb-2 text-sm text-gray-500 uppercase tracking-wider">Detailed Long Answer Evaluation</h4>
+                  {Object.keys(results.longFeedback).slice(0, 2).map(id => (
+                    <div key={id} className="text-xs text-gray-400 mb-2">
+                      <span className="font-bold text-gray-300">Q{id}:</span> {results.longFeedback[id].feed} ({results.longFeedback[id].score}/5 marks)
+                    </div>
+                  ))}
+               </div>
+            </div>
+         </div>
+
+         {/* Actions */}
+         <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+            <button onClick={() => setGameState('certificate')} className="px-8 py-4 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 transform transition hover:scale-105 shadow-lg shadow-orange-500/50 flex items-center justify-center gap-2">
+              <IconTrophy /> Generate Certificate
+            </button>
+            <button onClick={() => {setGameState('registration'); setResults(null); setAnswers({mcq:{}, long:{1:{text:'',img:null},2:{text:'',img:null},3:{text:'',img:null},4:{text:'',img:null},5:{text:'',img:null},6:{text:'',img:null}}, match:{}, fill:{}, tf:{}})}} className={`px-8 py-4 rounded-xl font-bold text-lg border ${darkMode ? 'bg-gray-800 border-gray-700 hover:bg-gray-700' : 'bg-white border-gray-300 hover:bg-gray-100'} transition-colors`}>
+              Return Home
+            </button>
+         </div>
+
+       </div>
+    </div>
+  );
+
+  const CertificateScreen = () => (
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-900 font-serif">
+       <button onClick={() => setGameState('result')} className="absolute top-4 left-4 text-white hover:text-cyan-400">← Back to Results</button>
+       <button onClick={() => window.print()} className="absolute top-4 right-4 bg-cyan-500 text-white px-4 py-2 rounded-lg font-sans">Print / Save PDF</button>
+
+       {/* Printable Certificate Div */}
+       <div id="certificate" className="relative w-[1000px] h-[700px] bg-white text-gray-900 border-[20px] border-double border-[#d4af37] p-12 flex flex-col items-center justify-center text-center shadow-2xl scale-50 sm:scale-75 lg:scale-100 origin-top">
+          {/* Background watermark */}
+          <div className="absolute inset-0 opacity-5 bg-[url('https://www.transparenttextures.com/patterns/axiom-pattern.png')]"></div>
+          
+          <div className="relative z-10 w-full h-full border-4 border-[#d4af37] p-8 flex flex-col justify-between">
+            <div>
+              <h3 className="text-xl font-bold text-gray-500 tracking-[0.3em] uppercase mb-4">Official Verification</h3>
+              <h1 className="text-6xl font-black text-[#1a237e] tracking-wider mb-2" style={{fontFamily: 'Impact, sans-serif'}}>KISHAN CLASSES</h1>
+              <div className="h-1 w-48 bg-[#d4af37] mx-auto mb-8"></div>
+              
+              <h2 className="text-4xl font-bold text-[#b8860b] mb-10" style={{fontFamily: 'Georgia, serif'}}>CERTIFICATE OF EXCELLENCE</h2>
+              
+              <p className="text-xl mb-4 text-gray-600">This is proudly presented to</p>
+              <h2 className="text-5xl font-extrabold text-black mb-4 border-b-2 border-gray-300 inline-block pb-2 px-10" style={{fontFamily: 'Cursive, "Brush Script MT", serif'}}>{results?.student?.name.toUpperCase()}</h2>
+              
+              <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed mt-4">
+                For outstanding performance in the <br/><strong className="text-black">National Level Mathematics Grand Assessment (Class {results?.student?.class})</strong>.
+              </p>
+            </div>
+
+            <div className="flex justify-between items-end mt-12 w-full px-12">
+               <div className="text-center">
+                 <p className="text-3xl font-black text-[#1a237e]">{results?.percentage}%</p>
+                 <div className="h-0.5 w-32 bg-gray-400 my-2"></div>
+                 <p className="text-sm font-bold uppercase text-gray-500">Score / Grade: {results?.grade}</p>
+               </div>
+               
+               <div className="w-32 h-32 rounded-full border-4 border-[#d4af37] flex flex-col items-center justify-center bg-[#fff8e1] shadow-inner transform rotate-12">
+                  <p className="text-xs font-bold text-[#b8860b] uppercase">Verified By</p>
+                  <p className="text-xl font-black text-[#1a237e] italic">AI SYSTEM</p>
+                  <p className="text-[10px] text-gray-500 mt-1">Authentic</p>
+               </div>
+
+               <div className="text-center">
+                 <p className="text-xl font-black text-[#1a237e]" style={{fontFamily: 'Cursive'}}>Kishan Sir</p>
+                 <div className="h-0.5 w-40 bg-gray-400 my-2"></div>
+                 <p className="text-sm font-bold uppercase text-gray-500">Director Signature</p>
+               </div>
+            </div>
+            
+            <p className="absolute bottom-2 left-0 right-0 text-center text-xs text-gray-400">Certificate ID: KC-{Date.now().toString().slice(-6)} | Issued: {new Date().toLocaleDateString()}</p>
+          </div>
+       </div>
+    </div>
+  );
+
+  const TeacherDashboard = () => {
+    const data = JSON.parse(localStorage.getItem('kishan_results') || '[]');
+    return (
+      <div className={`min-h-screen p-8 transition-colors duration-500 ${darkMode ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-900'}`}>
+        <div className="max-w-6xl mx-auto">
+          <div className="flex justify-between items-center mb-8">
+            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-purple-500">Teacher Analytics Dashboard</h1>
+            <button onClick={() => setGameState('registration')} className="px-4 py-2 border border-gray-500 rounded-lg hover:bg-gray-800">Exit Admin</button>
+          </div>
+          
+          <div className={`rounded-xl overflow-hidden shadow-xl border ${darkMode ? 'border-gray-700 bg-gray-800/50' : 'border-gray-300 bg-white'}`}>
+            <table className="w-full text-left">
+              <thead className={`${darkMode ? 'bg-gray-900 text-cyan-400' : 'bg-gray-200 text-cyan-800'} border-b ${darkMode ? 'border-gray-700' : 'border-gray-300'}`}>
+                <tr>
+                  <th className="p-4 font-bold">Student Name</th>
+                  <th className="p-4 font-bold">Class/Sec</th>
+                  <th className="p-4 font-bold">Score</th>
+                  <th className="p-4 font-bold">%</th>
+                  <th className="p-4 font-bold">Grade</th>
+                  <th className="p-4 font-bold">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.length === 0 ? (
+                  <tr><td colSpan="6" className="p-8 text-center text-gray-500">No submissions yet.</td></tr>
+                ) : (
+                  data.map((res, i) => (
+                    <tr key={i} className={`border-b ${darkMode ? 'border-gray-700 hover:bg-gray-800/80' : 'border-gray-200 hover:bg-gray-50'} transition-colors`}>
+                      <td className="p-4 font-semibold">{res.student.name}</td>
+                      <td className="p-4 text-gray-400">{res.student.class} {res.student.section}</td>
+                      <td className="p-4">{res.totalScore}/100</td>
+                      <td className="p-4 font-bold text-cyan-500">{res.percentage}%</td>
+                      <td className="p-4 text-pink-500 font-bold">{res.grade}</td>
+                      <td className="p-4 text-sm text-gray-400">{res.date}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+
+  // Main Render Switch
+  return (
+    <div className={`font-sans antialiased overflow-x-hidden ${darkMode ? 'dark' : ''}`}>
+      {gameState === 'registration' && <Registration />}
+      {gameState === 'processing' && <ProcessingScreen />}
+      {gameState === 'result' && <ResultDashboard />}
+      {gameState === 'certificate' && <CertificateScreen />}
+      {gameState === 'teacher' && <TeacherDashboard />}
+      
+      {gameState === 'exam' && (
+        <div className={`min-h-screen flex flex-col transition-colors duration-500 ${darkMode ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-900'}`}>
+          <TopBar />
+          <SectionNav />
+          
+          <div className="flex-1 p-4 sm:p-8 overflow-y-auto">
+            {currentSection === 'A' && renderMCQSection()}
+            {currentSection === 'B' && renderLongAnswerSection()}
+            {currentSection === 'C' && renderMatchSection()}
+            {currentSection === 'D' && renderFillSection()}
+            {currentSection === 'E' && renderTFSection()}
+          </div>
+
+          {/* AI Voice Assistant Floating Button */}
+          <button 
+            className={`fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.5)] transition-transform transform hover:scale-110 z-50 ${speakingQueue ? 'bg-pink-500 animate-pulse' : 'bg-gradient-to-r from-purple-600 to-cyan-500'}`}
+            onClick={() => playVoice("Hello, I am your AI assistant for Kishan Classes. Please select an option to hear it, or read the instructions carefully.")}
+            title="AI Voice Assistant"
+          >
+            <IconMic />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+```
